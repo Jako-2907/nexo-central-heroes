@@ -1,0 +1,84 @@
+/* Solo maquetación del laboratorio: colores, tamaños y radios salen de los tokens. */
+main {
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  padding: var(--espacio-7) var(--margen-pagina);
+}
+
+header {
+  padding: var(--espacio-7) 0 var(--espacio-8);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-5);
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  overflow: hidden;
+  transition: transform var(--duracion-media) var(--curva-nexo);
+}
+
+.tarjeta:hover {
+  transform: translateY(-3px);
+}
+
+.retrato {
+  aspect-ratio: 3 / 4;
+  background-repeat: no-repeat;
+}
+
+.ficha {
+  padding: var(--espacio-5);
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4);
+  align-items: end;
+  margin: var(--espacio-6) 0;
+}
+
+.controles label {
+  display: grid;
+  gap: var(--espacio-1);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+input,
+select {
+  font: inherit;
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.secundario {
+  background: transparent;
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-2) var(--espacio-4);
+}
+
+.panel {
+  padding: var(--espacio-5);
+  margin: var(--espacio-6) 0;
+}
+
+[role="alert"] {
+  color: var(--color-texto-peligro);
+}
