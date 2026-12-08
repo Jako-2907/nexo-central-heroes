@@ -1,0 +1,12 @@
+/* Hoja global de la app Next.js. Importa el sistema de tokens compartido;
+   los @import van antes que cualquier regla. */
+@import "../../../packages/estilos/primitivos.css";
+@import "../../../packages/estilos/escalas.css";
+@import "../../../packages/estilos/semanticos.css";
+@import "../../../packages/estilos/base.css";
+
+:root {
+  /* next/font crea --fuente-dm-sans y --fuente-space-grotesk en <html> */
+  --nexo-fuente-texto: var(--fuente-dm-sans), system-ui, sans-serif;
+  --nexo-fuente-titulo: var(--fuente-space-grotesk), system-ui, sans-serif;
+}

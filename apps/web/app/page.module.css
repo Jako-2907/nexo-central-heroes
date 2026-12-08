@@ -1,0 +1,49 @@
+.portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--espacio-6);
+  align-items: center;
+  margin-bottom: var(--espacio-8);
+}
+
+.texto h1 {
+  margin: var(--espacio-4) 0;
+}
+
+.texto h1 span {
+  color: var(--color-acento);
+}
+
+.texto p {
+  color: var(--color-texto-suave);
+}
+
+.imagen {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radio-lg);
+  border: 1px solid var(--color-borde);
+}
+
+.misiones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--espacio-5);
+  padding: 0;
+  list-style: none;
+}
+
+.misiones li {
+  padding: var(--espacio-5);
+}
+
+.misiones h3 {
+  font-size: var(--texto-lg);
+  margin: var(--espacio-2) 0;
+}
+
+@media (max-width: 56rem) {
+  .portada {
+    grid-template-columns: 1fr;
+  }
+}
