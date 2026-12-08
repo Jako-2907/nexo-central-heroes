@@ -1,0 +1,74 @@
+/* Estilos propios de la tarjeta. Solo tokens: sin colores, px de texto ni espacios a mano. */
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  overflow: hidden;
+  transition:
+    transform var(--duracion-media) var(--curva-nexo),
+    border-color var(--duracion-media) var(--curva-nexo),
+    box-shadow var(--duracion-media) var(--curva-nexo);
+}
+
+.tarjeta:hover {
+  border-color: var(--color-borde-fuerte);
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-elevada);
+}
+
+.seleccionada {
+  border-color: var(--color-acento);
+  background: var(--color-superficie-activa);
+}
+
+.cuerpo {
+  padding: var(--espacio-5);
+}
+
+.rol {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.nombre {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  margin: var(--espacio-1) 0 var(--espacio-4);
+}
+
+.nombre a {
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.nombre a:hover {
+  color: var(--color-acento);
+  text-decoration: underline;
+}
+
+.estadisticas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-4);
+  font-size: var(--texto-sm);
+}
+
+.estadisticas dt {
+  color: var(--color-texto-tenue);
+  text-transform: capitalize;
+}
+
+.estadisticas dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta:hover {
+    transform: none;
+  }
+}

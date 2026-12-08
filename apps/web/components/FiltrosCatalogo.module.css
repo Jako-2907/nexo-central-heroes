@@ -1,0 +1,20 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espacio-4);
+  margin: var(--espacio-5) 0;
+}
+
+.filtros label {
+  display: grid;
+  gap: var(--espacio-1);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.total {
+  margin: 0;
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
+}

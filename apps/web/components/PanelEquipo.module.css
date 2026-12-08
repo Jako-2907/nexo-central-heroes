@@ -1,0 +1,103 @@
+.panel {
+  position: sticky;
+  top: var(--espacio-4);
+  padding: var(--espacio-5);
+  background: var(--color-superficie-elevada);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+}
+
+.puestos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--espacio-2);
+  padding: 0;
+  margin: var(--espacio-4) 0;
+  list-style: none;
+}
+
+.puesto {
+  display: grid;
+  gap: var(--espacio-1);
+  align-content: start;
+  font-size: var(--texto-xs);
+  text-align: center;
+}
+
+.puesto button {
+  padding: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-xs);
+}
+
+.vacio {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-tenue);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.cifras dt {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.cifras dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.excedido dd {
+  color: var(--color-peligro);
+}
+
+.motor {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.requisitos {
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.requisitos li[data-ok="false"] {
+  color: var(--color-texto-peligro);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-sm);
+}
+
+.ok {
+  color: var(--color-acento);
+  font-size: var(--texto-sm);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 56rem) {
+  .panel {
+    position: static;
+  }
+}
