@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0c181a;
+  color: #eef1e8;
+}
+
+main {
+  max-width: 64rem;
+  margin: auto;
+  padding: 2rem 5%;
+}
+
+.kicker {
+  color: #c9ee85;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+}
+
+.controles {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.controles div {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+.paneles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.panel {
+  padding: 1rem;
+  border: 1px solid #304243;
+  border-radius: 14px;
+  background: #142426;
+}
+
+.renders {
+  color: #a4b5b3;
+  font-size: 0.875rem;
+}
