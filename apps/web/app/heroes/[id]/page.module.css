@@ -1,0 +1,34 @@
+.expediente {
+  display: grid;
+  grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr);
+  gap: var(--espacio-7);
+  margin-top: var(--espacio-6);
+}
+
+.estadisticas {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.estadisticas dt {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+  text-transform: uppercase;
+  letter-spacing: var(--interletra-etiqueta);
+}
+
+.estadisticas dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.estadisticas meter {
+  width: min(100%, 16rem);
+  accent-color: var(--color-acento);
+}
+
+@media (max-width: 56rem) {
+  .expediente {
+    grid-template-columns: 1fr;
+  }
+}
