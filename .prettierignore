@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+coverage
+playwright-report
+test-results
+package-lock.json
+**/package-lock.json
+*.wasm
+apps/web/next-env.d.ts
+nexo-taller
+plantillas
+.nexo-local
+apps/web/.next
+labs/signals/dist
