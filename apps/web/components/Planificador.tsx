@@ -7,6 +7,7 @@ import { cacheHeroes } from "../lib/clienteNexo";
 import { mensajeDeError } from "../lib/errores";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { filtrarPorNombreYRol } from "../../../packages/dominio/filtrar";
+import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import { MAXIMO_INTEGRANTES } from "../../../packages/dominio/reclutar";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import { FiltrosCatalogo, useFiltrosUrl } from "./FiltrosCatalogo";
@@ -21,6 +22,8 @@ const BriefingMision = dynamic(() => import("./BriefingMision"), { ssr: false })
 export function Planificador({ mision }: { mision: Mision }) {
   const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [briefing, setBriefing] = useState(false);
+  const [seleccionImportada, setSeleccionImportada] = useState("");
+  const [errorImportacion, setErrorImportacion] = useState("");
   const { ids, despachar } = useEquipo();
   const { nombre, rol, cambiar } = useFiltrosUrl();
 
@@ -49,6 +52,32 @@ export function Planificador({ mision }: { mision: Mision }) {
   const visibles = filtrarPorNombreYRol(heroes, nombre, rol);
   const lleno = ids.length >= MAXIMO_INTEGRANTES;
 
+  function importarSeleccion() {
+    let valor: unknown;
+    try {
+      valor = JSON.parse(seleccionImportada);
+    } catch {
+      setErrorImportacion("Escribe un array JSON, por ejemplo [1, 2].");
+      return;
+    }
+
+    const nuevos = normalizarIds(valor);
+    if (
+      !Array.isArray(valor) ||
+      nuevos.length !== valor.length ||
+      nuevos.length < 1 ||
+      nuevos.length > MAXIMO_INTEGRANTES ||
+      nuevos.some((id) => !heroes.some((heroe) => heroe.id === id))
+    ) {
+      setErrorImportacion("Incluye entre uno y cuatro IDs distintos de héroes del catálogo.");
+      return;
+    }
+
+    despachar({ tipo: "reemplazar", ids: nuevos });
+    setSeleccionImportada("");
+    setErrorImportacion("");
+  }
+
   return (
     <>
       <div className="acciones">
@@ -59,6 +88,36 @@ export function Planificador({ mision }: { mision: Mision }) {
           Actualizar catálogo
         </button>
       </div>
+      {estado.estado === "listo" && (
+        <details>
+          <summary>Importar selección de héroes</summary>
+          <form
+            className="campo"
+            onSubmit={(evento) => {
+              evento.preventDefault();
+              importarSeleccion();
+            }}
+          >
+            <label htmlFor="seleccion-importada">IDs de héroes en JSON</label>
+            <input
+              id="seleccion-importada"
+              placeholder="[1, 2]"
+              value={seleccionImportada}
+              onChange={(evento) => setSeleccionImportada(evento.target.value)}
+              aria-invalid={Boolean(errorImportacion)}
+              aria-describedby={errorImportacion ? "error-seleccion-importada" : undefined}
+            />
+            {errorImportacion && (
+              <p id="error-seleccion-importada" role="alert">
+                {errorImportacion}
+              </p>
+            )}
+            <button type="submit" className="boton-secundario">
+              Importar selección
+            </button>
+          </form>
+        </details>
+      )}
       {briefing && <BriefingMision mision={mision} abierto={briefing} onCerrar={() => setBriefing(false)} />}
 
       <div className="dos-columnas">

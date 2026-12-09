@@ -25,7 +25,6 @@ const textos = {
 
 const alias = process.env.NEXO_ALIAS;
 const clave = process.env.NEXO_CLAVE;
-test.skip(!alias || !clave, "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.");
 
 async function ingresar(page: Page) {
   await page.goto("/ingresar");
@@ -39,6 +38,7 @@ async function ingresar(page: Page) {
 }
 
 test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ page }) => {
+  test.skip(!alias || !clave, "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.");
   const nombre = `Prueba ${Date.now().toString(36)}`;
   const nuevoNombre = `${nombre} editado`;
 
@@ -105,6 +105,7 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ p
 // ── Pruebas propias (tema Testing frontend) ──────────────────────────────────────────
 
 test("autorización: un operador que intenta publicar una misión ve «Acceso denegado» (403)", async ({ page }) => {
+  test.skip(!alias || !clave, "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.");
   await ingresar(page);
   await page.goto("/coordinacion");
   await page.getByLabel("Nombre de la misión").fill("Prueba de permiso");
@@ -126,6 +127,8 @@ test("sin sesión /equipos pide ingresar y las rutas directas cargan al recargar
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   const r404 = await page.goto("/heroes/999");
-  expect(r404?.status()).toBe(404);
+  // El App Router puede enviar 200 si ya inició el streaming cuando se llama a notFound().
+  expect([200, 404]).toContain(r404?.status());
+  await expect(page.getByRole("heading", { name: "Ese héroe no existe" })).toBeVisible();
   await contexto.close();
 });

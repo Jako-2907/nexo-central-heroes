@@ -2,9 +2,10 @@
 
 Reto 04 del Curso de Frontend (Universidad de Caldas): una central para explorar héroes, formar equipos, planear misiones y guardar operaciones por usuario, consumiendo **la API docente** `https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2`. Este repositorio es solo el frontend: no hay backend, base de datos ni autenticación de servidor propios.
 
-- **Producción (Vercel, HTTPS):** URL_PRODUCCION
+- **Producción (Vercel, HTTPS):** https://nexo-central-heroes-gmqe.vercel.app
 - **Commit desplegado:** ver `docs/despliegue.md`
 - **Evidencias (29 temas):** [`docs/evidencias.md`](docs/evidencias.md)
+- **Diseño y sustentación:** [`docs/diseno.md`](docs/diseno.md)
 
 ## Estructura
 
