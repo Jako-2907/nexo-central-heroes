@@ -2,12 +2,14 @@
 import { API_NEXO } from "../lib/config";
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 import { catalogoSchema, validar } from "../../../packages/dominio/esquemas";
-import { nombreDeLugar } from "../../../packages/dominio/etiqueta";
 import { MisionesCampana } from "../components/MisionesCampana";
 import styles from "./page.module.css";
+import { ordenarMisiones } from "../../../coordinacion/ordenarMisiones";
 
 export default async function Campana() {
   const { heroes, misiones, lugares } = validar(catalogoSchema, await cargarCatalogoServidor(API_NEXO));
+
+  const misionesOrdenadas = ordenarMisiones(misiones);
 
   return (
     <main>
@@ -41,18 +43,12 @@ export default async function Campana() {
             <h2 id="titulo-misiones">La ciudad no espera.</h2>
           </div>
           <p>
-            Conoce el objetivo y sus condiciones.
+            Misiones ordenadas de menor a mayor presupuesto.
             <br />
             Abre una misión antes de reunir a tu equipo.
           </p>
         </div>
-        <MisionesCampana
-          lugares={lugares}
-          misiones={misiones.map((mision) => ({
-            mision,
-            lugar: nombreDeLugar(lugares, mision.lugarId),
-          }))}
-        />
+        <MisionesCampana lugares={lugares} misiones={misiones} />
       </section>
     </main>
   );

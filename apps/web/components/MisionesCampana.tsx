@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { ordenarMisiones } from "../../../coordinacion/ordenarMisiones";
 import { nombreDeLugar } from "../../../packages/dominio/etiqueta";
 import type { Lugar, Mision } from "../../../packages/dominio/tipos";
 import { useSesion } from "../context/sesion";
@@ -9,13 +10,7 @@ import { interpretarPublicaciones, leerPublicaciones, suscribirPublicaciones } f
 import styles from "../app/page.module.css";
 import BriefingMision from "./BriefingMision";
 
-export function MisionesCampana({
-  misiones,
-  lugares,
-}: {
-  misiones: { mision: Mision; lugar: string }[];
-  lugares: Lugar[];
-}) {
+export function MisionesCampana({ misiones, lugares }: { misiones: Mision[]; lugares: Lugar[] }) {
   const [activa, setActiva] = useState<Mision | null>(null);
   const { sesion, restaurando } = useSesion();
   const recientes = useSyncExternalStore(
@@ -23,29 +18,28 @@ export function MisionesCampana({
     () => (sesion && !restaurando ? leerPublicaciones(sesion.usuario.id) : "[]"),
     () => "[]",
   );
-  const publicadas = new Set(misiones.map(({ mision }) => mision.id));
-  const pendientes = interpretarPublicaciones(recientes)
-    .filter(({ id }) => !publicadas.has(id))
-    .map((mision) => ({ mision, lugar: nombreDeLugar(lugares, mision.lugarId) }));
+  const publicadas = new Set(misiones.map(({ id }) => id));
+  const pendientes = interpretarPublicaciones(recientes).filter(({ id }) => !publicadas.has(id));
+  const ordenadas = ordenarMisiones([...pendientes, ...misiones]);
 
   useEffect(() => {
     const destino = window.location.hash.slice(1);
     if (destino.startsWith("mision-")) document.getElementById(destino)?.scrollIntoView();
   }, [recientes]);
 
-  if (!misiones.length && !pendientes.length) return <p>No hay misiones disponibles.</p>;
+  if (!ordenadas.length) return <p>No hay misiones disponibles.</p>;
 
   return (
     <>
       <ul className={styles.misiones}>
-        {[...pendientes, ...misiones].map(({ mision, lugar }) => (
+        {ordenadas.map((mision) => (
           <li key={mision.id} id={`mision-${mision.id}`} className={styles.mision}>
             <div className={styles.panoramica}>
               <Image src="/nexo/ciudad-misiones.webp" alt="" fill unoptimized />
               {mision.riesgo && <span className={styles.riesgo}>Riesgo {mision.riesgo.toLocaleLowerCase("es")}</span>}
             </div>
             <div className={styles.ficha}>
-              <p className={styles.lugar}>{lugar}</p>
+              <p className={styles.lugar}>{nombreDeLugar(lugares, mision.lugarId)}</p>
               <h3>{mision.nombre}</h3>
               {mision.descripcion && <p className={styles.descripcion}>{mision.descripcion}</p>}
               <dl className={styles.requisitos}>
@@ -90,7 +84,7 @@ export function MisionesCampana({
       {activa && (
         <BriefingMision
           mision={activa}
-          lugarInicial={misiones.find(({ mision }) => mision.id === activa.id)?.lugar}
+          lugarInicial={nombreDeLugar(lugares, activa.lugarId)}
           abierto
           onCerrar={() => setActiva(null)}
           hrefFormacion={`/formacion/${activa.id}`}
