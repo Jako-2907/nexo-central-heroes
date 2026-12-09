@@ -6,12 +6,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSesion } from "../../context/sesion";
 import { cacheMisiones, lugares as apiLugares, misiones } from "../../lib/clienteNexo";
-import { esErrorApi } from "../../lib/http";
+import { esErrorApi, solicitar } from "../../lib/http";
 import { mensajeDeError } from "../../lib/errores";
 import { misionEntradaSchema, type DatosMision } from "../../lib/formulario";
+import { guardarPublicacion } from "../../lib/misionesPublicadas";
+import { catalogoSchema, validar } from "../../../../packages/dominio/esquemas";
 import { ROLES, type Lugar } from "../../../../packages/dominio/tipos";
 
-type Resultado = { tipo: "ok" | "denegado" | "error"; texto: string } | null;
+type Resultado =
+  { tipo: "ok"; texto: string; id: number } | { tipo: "pendiente" | "denegado" | "error"; texto: string } | null;
 
 export function FormularioMision() {
   const { sesion, restaurando, revisarError } = useSesion();
@@ -48,8 +51,27 @@ export function FormularioMision() {
     try {
       const mision = await misiones.publicar(sesion.token, datos);
       cacheMisiones.invalidar();
-      setResultado({ tipo: "ok", texto: `Misión publicada: «${mision.nombre}» (ID ${mision.id}).` });
       reset();
+      let guardada = false;
+      try {
+        guardarPublicacion(sesion.usuario.id, mision);
+        guardada = true;
+      } catch {
+        // La publicación remota puede completarse aunque el navegador bloquee el almacenamiento.
+      }
+      const visible = await solicitar("/catalogo", { cache: "no-store" })
+        .then((datos) => validar(catalogoSchema, datos).misiones.some(({ id }) => id === mision.id))
+        .catch(() => false);
+      setResultado(
+        visible
+          ? { tipo: "ok", texto: `Misión publicada: «${mision.nombre}» (ID ${mision.id}).`, id: mision.id }
+          : guardada
+            ? { tipo: "ok", texto: `Misión creada: «${mision.nombre}» (ID ${mision.id}).`, id: mision.id }
+            : {
+                tipo: "pendiente",
+                texto: `«${mision.nombre}» (ID ${mision.id}): visibilidad en Campaña sin confirmar.`,
+              },
+      );
     } catch (e) {
       revisarError(e);
       if (esErrorApi(e) && e.status === 403)
@@ -123,6 +145,9 @@ export function FormularioMision() {
         {isSubmitting ? "Publicando…" : "Publicar misión"}
       </button>
       {resultado && <p role={resultado.tipo === "ok" ? "status" : "alert"}>{resultado.texto}</p>}
+      {resultado?.tipo === "ok" && (
+        <a href={`/?mision=${resultado.id}#mision-${resultado.id}`}>Ver la misión publicada en Campaña</a>
+      )}
     </form>
   );
 }

@@ -1,19 +1,45 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import type { Mision } from "../../../packages/dominio/tipos";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { nombreDeLugar } from "../../../packages/dominio/etiqueta";
+import type { Lugar, Mision } from "../../../packages/dominio/tipos";
+import { useSesion } from "../context/sesion";
+import { interpretarPublicaciones, leerPublicaciones, suscribirPublicaciones } from "../lib/misionesPublicadas";
 import styles from "../app/page.module.css";
 import BriefingMision from "./BriefingMision";
 
-export function MisionesCampana({ misiones }: { misiones: { mision: Mision; lugar: string }[] }) {
+export function MisionesCampana({
+  misiones,
+  lugares,
+}: {
+  misiones: { mision: Mision; lugar: string }[];
+  lugares: Lugar[];
+}) {
   const [activa, setActiva] = useState<Mision | null>(null);
+  const { sesion, restaurando } = useSesion();
+  const recientes = useSyncExternalStore(
+    suscribirPublicaciones,
+    () => (sesion && !restaurando ? leerPublicaciones(sesion.usuario.id) : "[]"),
+    () => "[]",
+  );
+  const publicadas = new Set(misiones.map(({ mision }) => mision.id));
+  const pendientes = interpretarPublicaciones(recientes)
+    .filter(({ id }) => !publicadas.has(id))
+    .map((mision) => ({ mision, lugar: nombreDeLugar(lugares, mision.lugarId) }));
+
+  useEffect(() => {
+    const destino = window.location.hash.slice(1);
+    if (destino.startsWith("mision-")) document.getElementById(destino)?.scrollIntoView();
+  }, [recientes]);
+
+  if (!misiones.length && !pendientes.length) return <p>No hay misiones disponibles.</p>;
 
   return (
     <>
       <ul className={styles.misiones}>
-        {misiones.map(({ mision, lugar }) => (
-          <li key={mision.id} className={styles.mision}>
+        {[...pendientes, ...misiones].map(({ mision, lugar }) => (
+          <li key={mision.id} id={`mision-${mision.id}`} className={styles.mision}>
             <div className={styles.panoramica}>
               <Image src="/nexo/ciudad-misiones.webp" alt="" fill unoptimized />
               {mision.riesgo && <span className={styles.riesgo}>Riesgo {mision.riesgo.toLocaleLowerCase("es")}</span>}
@@ -41,18 +67,22 @@ export function MisionesCampana({ misiones }: { misiones: { mision: Mision; luga
                   <li key={rol}>{rol}</li>
                 ))}
               </ul>
-              <a
-                href={`/formacion/${mision.id}`}
-                className={styles.briefing}
-                onClick={(evento) => {
-                  if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
-                  evento.preventDefault();
-                  setActiva(mision);
-                }}
-                aria-label={`Ver briefing y requisitos: ${mision.nombre}`}
-              >
-                Ver briefing y requisitos <span aria-hidden="true">↗</span>
-              </a>
+              {publicadas.has(mision.id) ? (
+                <a
+                  href={`/formacion/${mision.id}`}
+                  className={styles.briefing}
+                  onClick={(evento) => {
+                    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+                    evento.preventDefault();
+                    setActiva(mision);
+                  }}
+                  aria-label={`Ver briefing y requisitos: ${mision.nombre}`}
+                >
+                  Ver briefing y requisitos <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <p>Pendiente de aparecer en el catálogo público.</p>
+              )}
             </div>
           </li>
         ))}

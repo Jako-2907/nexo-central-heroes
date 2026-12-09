@@ -17,7 +17,7 @@ export async function iniciarSesion(datos: Credenciales): Promise<Sesion> {
 }
 
 export async function obtenerUsuarioActual(token: string): Promise<Usuario> {
-  return validar(usuarioSchema, await solicitar("/auth/me", { token }));
+  return validar(usuarioSchema, await solicitar("/auth/me", { token, cache: "no-store" }));
 }
 
 // 204 sin cuerpo: no se lee JSON y no se devuelve nada.

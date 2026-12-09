@@ -37,6 +37,39 @@ async function ingresar(page: Page) {
   ).toBeVisible();
 }
 
+test("Campaña muestra en la sesión una misión aceptada que aún no está en el catálogo público", async ({ page }) => {
+  const usuario = { id: 901, usuario: "coordinador_prueba", rol: "coordinador" };
+  const mision = {
+    id: 900001,
+    nombre: "Operación de prueba local",
+    lugarId: 1,
+    presupuesto: 100,
+    objetivo: 180,
+    rolesRequeridos: ["Vanguardia"],
+  };
+  await page.route("**/auth/login", (route) =>
+    route.fulfill({ json: { usuario, token: "token-prueba", expiraEn: new Date(Date.now() + 60_000).toISOString() } }),
+  );
+  await page.route("**/auth/me", (route) => route.fulfill({ json: usuario }));
+  await page.route("**/misiones", (route) => route.fulfill({ status: 201, json: mision }));
+  await page.route("**/catalogo", (route) => route.fulfill({ json: { misiones: [], heroes: [], lugares: [] } }));
+
+  await page.goto("/ingresar?volver=/coordinacion");
+  await page.getByLabel(textos.alias).fill(usuario.usuario);
+  await page.getByLabel(textos.clave).fill("clave-de-prueba");
+  await page.getByRole("button", { name: textos.ingresar }).click();
+  await page.getByLabel("Nombre de la misión").fill(mision.nombre);
+  await page.getByLabel("Lugar", { exact: true }).selectOption(String(mision.lugarId));
+  await page.getByRole("checkbox", { name: "Vanguardia" }).check();
+  await page.getByRole("button", { name: "Publicar misión" }).click();
+  await page.getByRole("link", { name: "Ver la misión publicada en Campaña" }).click();
+  const tarjeta = page.locator(`#mision-${mision.id}`);
+  await expect(tarjeta.getByRole("heading", { name: mision.nombre })).toBeVisible();
+  await expect(tarjeta).toContainText("Pendiente de aparecer en el catálogo público");
+  await page.reload();
+  await expect(tarjeta).toBeVisible();
+});
+
 test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ page }) => {
   test.skip(!alias || !clave, "Define NEXO_ALIAS y NEXO_CLAVE con una cuenta de prueba propia.");
   const nombre = `Prueba ${Date.now().toString(36)}`;

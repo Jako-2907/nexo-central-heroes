@@ -46,16 +46,13 @@ export default async function Campana() {
             Abre una misión antes de reunir a tu equipo.
           </p>
         </div>
-        {misiones.length ? (
-          <MisionesCampana
-            misiones={misiones.map((mision) => ({
-              mision,
-              lugar: nombreDeLugar(lugares, mision.lugarId),
-            }))}
-          />
-        ) : (
-          <p>No hay misiones disponibles.</p>
-        )}
+        <MisionesCampana
+          lugares={lugares}
+          misiones={misiones.map((mision) => ({
+            mision,
+            lugar: nombreDeLugar(lugares, mision.lugarId),
+          }))}
+        />
       </section>
     </main>
   );

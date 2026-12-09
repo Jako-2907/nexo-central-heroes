@@ -69,6 +69,22 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
     setSesion(null);
   }, []);
 
+  const actualizarUsuario = useCallback(
+    async (guardada: Sesion) => {
+      const mia = ++version.current;
+      try {
+        const usuario = await obtenerUsuarioActual(guardada.token);
+        if (mia !== version.current) return;
+        const actualizada = { ...guardada, usuario };
+        escribir(actualizada);
+        setSesion(actualizada);
+      } catch (error) {
+        if (mia === version.current && esErrorApi(error) && error.status === 401) limpiarSesion();
+      }
+    },
+    [limpiarSesion],
+  );
+
   // Restauración: lee la copia de la pestaña y la confirma con GET /auth/me.
   useEffect(() => {
     const mia = ++version.current;
@@ -76,18 +92,18 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
       .then(async (guardada) => {
         if (!guardada || mia !== version.current) return;
         setSesion(guardada);
-        try {
-          const usuario = await obtenerUsuarioActual(guardada.token);
-          if (mia !== version.current) return;
-          const actualizada = { ...guardada, usuario };
-          escribir(actualizada);
-          setSesion(actualizada);
-        } catch (error) {
-          if (mia === version.current && esErrorApi(error) && error.status === 401) limpiarSesion();
-        }
+        await actualizarUsuario(guardada);
       })
       .finally(() => setRestaurando(false));
-  }, [limpiarSesion]);
+  }, [actualizarUsuario]);
+
+  // El rol puede cambiar en la API mientras la pestaña queda abierta.
+  useEffect(() => {
+    if (!sesion || restaurando) return;
+    const alVolver = () => void actualizarUsuario(sesion);
+    window.addEventListener("focus", alVolver);
+    return () => window.removeEventListener("focus", alVolver);
+  }, [sesion, restaurando, actualizarUsuario]);
 
   // Expiración local: al llegar expiraEn se limpia sin esperar a un 401.
   useEffect(() => {
