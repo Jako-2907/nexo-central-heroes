@@ -1,46 +1,75 @@
 import type { Heroe } from "../../../packages/dominio/tipos";
+import Link from "next/link";
 import { estadisticasDe } from "../../../packages/dominio/resumir";
-import { EnlaceHeroe } from "./EnlaceHeroe";
+import { EnlaceHeroe, rutaHeroe } from "./EnlaceHeroe";
 import { RetratoHeroe } from "./RetratoHeroe";
 import styles from "./TarjetaHeroe.module.css";
 
 type Props = {
   heroe: Heroe;
   seleccionada?: boolean;
-  onReclutar?: (heroe: Heroe) => void;
+  onCambiarSeleccion?: (heroe: Heroe) => void;
   deshabilitada?: boolean;
 };
 
 // Tarjeta de un héroe. Recibe los datos por props; no hace peticiones.
 // En el catálogo solo enlaza al expediente; en formación además permite reclutar.
-export function TarjetaHeroe({ heroe, seleccionada = false, onReclutar, deshabilitada = false }: Props) {
+export function TarjetaHeroe({ heroe, seleccionada = false, onCambiarSeleccion, deshabilitada = false }: Props) {
   return (
     <article className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}>
-      <RetratoHeroe nombre={heroe.nombre} arte={heroe.arte} />
+      {onCambiarSeleccion ? (
+        <div className={styles.vista}>
+          <span className={styles.insignia}>{heroe.rol}</span>
+          <div className={styles.figura}>
+            <RetratoHeroe nombre={heroe.nombre} arte={heroe.arte} tipo="cuerpo" />
+          </div>
+          {seleccionada ? (
+            <span className={styles.enEquipo}>En tu equipo</span>
+          ) : (
+            <Link
+              className={styles.expediente}
+              href={rutaHeroe(heroe.id)}
+              aria-label={`Ver expediente de ${heroe.nombre}`}
+            >
+              Ver expediente ↗
+            </Link>
+          )}
+        </div>
+      ) : (
+        <RetratoHeroe nombre={heroe.nombre} arte={heroe.arte} />
+      )}
       <div className={styles.cuerpo}>
         <p className={styles.rol}>
-          {heroe.rol} · {heroe.coste} créditos
+          {onCambiarSeleccion ? (heroe.poder ?? heroe.rol) : `${heroe.rol} · ${heroe.coste} créditos`}
         </p>
-        <h3 className={styles.nombre}>
-          <EnlaceHeroe heroe={heroe} />
-        </h3>
-        <dl className={styles.estadisticas}>
+        <div className={styles.identidad}>
+          <h3 className={styles.nombre}>{onCambiarSeleccion ? heroe.nombre : <EnlaceHeroe heroe={heroe} />}</h3>
+          {onCambiarSeleccion && (
+            <p className={styles.coste}>
+              {heroe.coste} <small>créditos</small>
+            </p>
+          )}
+        </div>
+        <dl className={onCambiarSeleccion ? styles.medidores : styles.estadisticas}>
           {estadisticasDe(heroe).map(([nombre, valor]) => (
             <div key={nombre}>
               <dt>{nombre}</dt>
-              <dd>{valor}</dd>
+              <dd>
+                {valor}
+                {onCambiarSeleccion && <meter min={0} max={100} value={valor} aria-label={nombre} />}
+              </dd>
             </div>
           ))}
         </dl>
-        {onReclutar && (
+        {onCambiarSeleccion && (
           <button
             type="button"
-            className="boton-primario"
-            onClick={() => onReclutar(heroe)}
-            disabled={deshabilitada || seleccionada}
-            aria-pressed={seleccionada}
+            className={`boton-secundario ${styles.reclutar}`}
+            aria-label={seleccionada ? `En equipo · retirar a ${heroe.nombre}` : "Reclutar"}
+            onClick={() => onCambiarSeleccion(heroe)}
+            disabled={deshabilitada && !seleccionada}
           >
-            {seleccionada ? "En el equipo" : "Reclutar"}
+            {seleccionada ? "✓ En equipo · retirar" : "+ Reclutar agente"}
           </button>
         )}
       </div>

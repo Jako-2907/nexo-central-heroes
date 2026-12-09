@@ -54,7 +54,7 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ p
       "No hay botones «Reclutar»: revisa que el catálogo cargue en /formacion/1.",
     ).toBeVisible();
     await botones.nth(0).click();
-    await botones.nth(1).click();
+    await botones.first().click();
   });
 
   await test.step("3. Guardar el equipo en la API", async () => {
@@ -113,6 +113,35 @@ test("autorización: un operador que intenta publicar una misión ve «Acceso de
   await page.getByLabel("Vanguardia").check();
   await page.getByRole("button", { name: "Publicar misión" }).click();
   await expect(page.getByRole("alert")).toContainText("Acceso denegado");
+});
+
+test("Campaña abre el briefing y permite formar el equipo de la misión elegida", async ({ page }) => {
+  await page.goto("/");
+  const tarjeta = page.getByRole("link", { name: /Ver briefing y requisitos/ }).nth(1);
+  const destino = await tarjeta.getAttribute("href");
+  await tarjeta.click();
+  const briefing = page.getByRole("dialog");
+  await expect(briefing.getByText("Condiciones para completar la misión")).toBeVisible();
+  await briefing.getByRole("link", { name: /Formar equipo para esta misión/ }).click();
+  await expect(page).toHaveURL((url) => url.pathname === destino);
+
+  const cuartel = page.getByRole("region", { name: "Cuartel de operaciones" });
+  await cuartel
+    .getByRole("link", { name: /Reclutar unidad/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Reclutar", exact: true }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "se unió al escuadrón" })).toContainText(
+    "1 de 4 plazas ocupadas",
+  );
+  await expect(cuartel.getByRole("img", { name: /Cuerpo completo/ })).toBeVisible();
+  await expect(cuartel.getByRole("link", { name: /Ver expediente.*desde el cuartel/ })).toBeVisible();
+  await expect(page.getByText("En tu equipo", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /En equipo · retirar a/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "salió del escuadrón" })).toContainText(
+    "0 de 4 plazas ocupadas",
+  );
+  await expect(cuartel.getByRole("link", { name: /Reclutar unidad/ })).toHaveCount(4);
 });
 
 test("sin sesión /equipos pide ingresar y las rutas directas cargan al recargar", async ({ browser }) => {

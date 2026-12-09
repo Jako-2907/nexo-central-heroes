@@ -1,12 +1,10 @@
 ﻿"use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState } from "react";
 import type { Mision } from "../../../packages/dominio/tipos";
 import styles from "../app/page.module.css";
-
-const BriefingMision = dynamic(() => import("./BriefingMision"));
+import BriefingMision from "./BriefingMision";
 
 export function MisionesCampana({ misiones }: { misiones: { mision: Mision; lugar: string }[] }) {
   const [activa, setActiva] = useState<Mision | null>(null);
@@ -17,12 +15,7 @@ export function MisionesCampana({ misiones }: { misiones: { mision: Mision; luga
         {misiones.map(({ mision, lugar }) => (
           <li key={mision.id} className={styles.mision}>
             <div className={styles.panoramica}>
-              <Image
-                src="/nexo/ciudad-misiones.webp"
-                alt=""
-                fill
-                sizes="(max-width: 42rem) 100vw, (max-width: 70rem) 50vw, 33vw"
-              />
+              <Image src="/nexo/ciudad-misiones.webp" alt="" fill unoptimized />
               {mision.riesgo && <span className={styles.riesgo}>Riesgo {mision.riesgo.toLocaleLowerCase("es")}</span>}
             </div>
             <div className={styles.ficha}>
@@ -48,14 +41,18 @@ export function MisionesCampana({ misiones }: { misiones: { mision: Mision; luga
                   <li key={rol}>{rol}</li>
                 ))}
               </ul>
-              <button
-                type="button"
+              <a
+                href={`/formacion/${mision.id}`}
                 className={styles.briefing}
-                onClick={() => setActiva(mision)}
+                onClick={(evento) => {
+                  if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+                  evento.preventDefault();
+                  setActiva(mision);
+                }}
                 aria-label={`Ver briefing y requisitos: ${mision.nombre}`}
               >
                 Ver briefing y requisitos <span aria-hidden="true">↗</span>
-              </button>
+              </a>
             </div>
           </li>
         ))}
@@ -63,6 +60,7 @@ export function MisionesCampana({ misiones }: { misiones: { mision: Mision; luga
       {activa && (
         <BriefingMision
           mision={activa}
+          lugarInicial={misiones.find(({ mision }) => mision.id === activa.id)?.lugar}
           abierto
           onCerrar={() => setActiva(null)}
           hrefFormacion={`/formacion/${activa.id}`}

@@ -40,10 +40,14 @@ const paginaMisiones = paginaSchema(misionSchema);
 const paginaLugares = paginaSchema(lugarSchema);
 
 export const heroes = {
-  pagina: async (n: number): Promise<Pagina<Heroe>> => validar(paginaHeroes, await obtenerHeroes(n)),
+  pagina: async (n: number, signal?: AbortSignal): Promise<Pagina<Heroe>> =>
+    validar(paginaHeroes, await obtenerHeroes(n, signal)),
   obtener: async (id: number): Promise<Heroe> => validar(heroeSchema, await obtenerHeroe(id)),
   // Recorre todas las páginas siguiendo `next` hasta null.
-  todos: (): Promise<Heroe[]> => recorrerPaginas((n) => heroes.pagina(n)),
+  todos: (): Promise<Heroe[]> => {
+    const signal = AbortSignal.timeout(12_000);
+    return recorrerPaginas((n) => heroes.pagina(n, signal));
+  },
 };
 
 // Caché compartida del catálogo público (deduplica peticiones entre componentes).

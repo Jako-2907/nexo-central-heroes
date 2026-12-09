@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { leerFiltros, serializarFiltros } from "../../../packages/dominio/filtros";
 import { ROLES } from "../../../packages/dominio/tipos";
@@ -9,15 +9,11 @@ import styles from "./FiltrosCatalogo.module.css";
 // Filtros en la URL: se pueden compartir y sobreviven a recargar.
 export function useFiltrosUrl() {
   const parametros = useSearchParams();
-  const router = useRouter();
-  const ruta = usePathname();
   const filtros = leerFiltros(new URLSearchParams(parametros.toString()), ROLES);
-  const cambiar = useCallback(
-    (nombre: string, rol: string) => {
-      router.replace(`${ruta}?${serializarFiltros(nombre, rol)}`, { scroll: false });
-    },
-    [router, ruta],
-  );
+  const cambiar = useCallback((nombre: string, rol: string) => {
+    const { pathname, hash } = window.location;
+    window.history.replaceState(null, "", `${pathname}?${serializarFiltros(nombre, rol)}${hash}`);
+  }, []);
   return { ...filtros, cambiar };
 }
 

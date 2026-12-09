@@ -12,7 +12,7 @@ export default async function Campana() {
   return (
     <main>
       <section aria-labelledby="titulo-portada" className={styles.portada}>
-        <Image src="/nexo/guardianes.webp" alt="" fill preload sizes="100vw" className={styles.imagen} />
+        <Image src="/nexo/guardianes.webp" alt="" fill preload unoptimized className={styles.imagen} />
         <div className={styles.texto}>
           <p className="kicker">Ciudad Nexo / Sector 07</p>
           <h1 id="titulo-portada">

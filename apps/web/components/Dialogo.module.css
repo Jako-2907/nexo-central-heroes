@@ -24,3 +24,13 @@
   margin: 0;
   font-size: var(--texto-lg);
 }
+
+.amplio {
+  width: min(56rem, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+
+.amplio .cabecera h2 {
+  font-size: var(--texto-titulo);
+}

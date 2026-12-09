@@ -53,8 +53,12 @@ async function ejecutar<T>(
       method: "POST",
       headers,
       body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(15_000),
     });
   } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error("GraphQL tardó demasiado en responder. Inténtalo de nuevo.", { cause: error });
+    }
     throw new Error("Sin conexión con la API GraphQL.", { cause: error });
   }
   if (!respuesta.ok) throw new ErrorApi(`GraphQL respondió HTTP ${respuesta.status}`, respuesta.status);

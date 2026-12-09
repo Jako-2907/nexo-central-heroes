@@ -16,9 +16,9 @@
   box-shadow: var(--sombra-elevada);
 }
 
-.seleccionada {
+.tarjeta.seleccionada {
   border-color: var(--color-acento);
-  background: var(--color-superficie-activa);
+  background: color-mix(in srgb, var(--color-acento) 9%, var(--color-superficie));
 }
 
 .cuerpo {
@@ -71,4 +71,113 @@
   .tarjeta:hover {
     transform: none;
   }
+}
+
+.vista {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.05;
+  background: radial-gradient(ellipse at top, var(--color-superficie-elevada), var(--color-fondo-profundo));
+}
+
+.figura {
+  width: 70%;
+}
+
+.figura [role="img"] {
+  background-color: transparent;
+}
+
+.insignia,
+.expediente,
+.enEquipo {
+  position: absolute;
+  left: var(--espacio-4);
+  padding: var(--espacio-1) var(--espacio-2);
+  background: var(--color-fondo-profundo);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+}
+
+.insignia {
+  top: var(--espacio-4);
+}
+.expediente,
+.enEquipo {
+  bottom: var(--espacio-3);
+}
+
+.enEquipo {
+  background: transparent;
+  color: var(--color-acento);
+}
+
+.identidad {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.coste {
+  display: grid;
+  margin: 0;
+  justify-items: end;
+  font: var(--texto-lg) var(--fuente-titulo);
+}
+
+.coste small {
+  font: var(--texto-xs) var(--fuente-texto);
+}
+
+.medidores {
+  display: grid;
+  gap: var(--espacio-2);
+  margin-block: 0 var(--espacio-4);
+  font-size: var(--texto-sm);
+}
+
+.medidores div {
+  position: relative;
+}
+.medidores dt {
+  text-transform: capitalize;
+}
+.medidores dd {
+  margin: 0;
+  text-align: right;
+}
+.medidores dt {
+  position: absolute;
+}
+
+.medidores meter {
+  display: block;
+  width: 100%;
+  height: var(--espacio-2);
+}
+
+.medidores meter::-webkit-meter-bar {
+  background: var(--color-borde);
+  border: 0;
+}
+
+.medidores meter::-webkit-meter-optimum-value {
+  background: var(--color-texto-tenue);
+}
+
+.reclutar {
+  width: 100%;
+}
+
+.seleccionada .reclutar {
+  background: var(--color-acento);
+  border-color: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+.seleccionada .reclutar:hover {
+  background: var(--color-acento-hover);
 }

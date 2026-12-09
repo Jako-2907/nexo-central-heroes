@@ -7,8 +7,8 @@ export type { EntradaEquipo };
 // el cliente tipado (clienteNexo.ts) antes de que la interfaz use los datos.
 
 // GET /heroes?pagina={pagina} → Pagina<Heroe> con count, next, previous y results.
-export async function obtenerHeroes(pagina: number): Promise<unknown> {
-  return solicitar(`/heroes?pagina=${encodeURIComponent(pagina)}`);
+export async function obtenerHeroes(pagina: number, signal?: AbortSignal): Promise<unknown> {
+  return solicitar(`/heroes?pagina=${encodeURIComponent(pagina)}`, { signal });
 }
 
 // GET /heroes/{id} → Heroe.

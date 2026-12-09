@@ -1,0 +1,57 @@
+.objetivo,
+.condiciones,
+.roles,
+.pie {
+  padding: var(--espacio-4) 0;
+  border-block-start: 1px solid var(--color-borde);
+}
+
+.objetivo h3,
+.objetivo p,
+.condiciones dd {
+  margin: 0;
+}
+
+.objetivo p {
+  margin-block-start: var(--espacio-2);
+  font-size: var(--texto-lg);
+}
+
+.condiciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--espacio-4);
+}
+
+.condiciones dt,
+.condiciones small {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.condiciones dd {
+  color: var(--color-acento);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo);
+}
+
+.roles,
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.pie {
+  justify-content: flex-end;
+  margin-block-start: var(--espacio-4);
+}
+
+.pie a {
+  text-decoration: none;
+}
+
+.formula summary {
+  cursor: pointer;
+}

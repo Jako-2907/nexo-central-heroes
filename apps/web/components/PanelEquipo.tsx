@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -14,14 +14,13 @@ import { potenciaCon } from "../../../packages/dominio/potencia";
 import { comprobarRequisitos, resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos, MAXIMO_INTEGRANTES } from "../../../packages/dominio/reclutar";
 import type { Equipo, Heroe, Mision } from "../../../packages/dominio/tipos";
-import { RetratoHeroe } from "./RetratoHeroe";
 import { usePotencia } from "./usePotencia";
 import styles from "./PanelEquipo.module.css";
 
-type Props = { mision: Mision; heroes: Heroe[] };
+type Props = { mision: Mision; heroes: Heroe[]; onBriefing: () => void; onVaciar: () => void };
 
 // Panel de la formación: puestos del escuadrón, cifras, requisitos, guardar y asignar.
-export function PanelEquipo({ mision, heroes }: Props) {
+export function PanelEquipo({ mision, heroes, onBriefing, onVaciar }: Props) {
   const { ids, despachar } = useEquipo();
   const { sesion, revisarError } = useSesion();
   const calc = usePotencia();
@@ -90,30 +89,55 @@ export function PanelEquipo({ mision, heroes }: Props) {
 
   return (
     <aside className={styles.panel} aria-label="Tu equipo">
-      <p className="kicker">
-        Misión {mision.id} · {ids.length} de {MAXIMO_INTEGRANTES} héroes
-      </p>
-
-      <ol className={styles.puestos} aria-label="Puestos del escuadrón">
-        {Array.from({ length: MAXIMO_INTEGRANTES }, (_, i) => {
-          const h = integrantes[i];
+      <p className="kicker">Planificador de misión</p>
+      <h2 className={styles.titulo}>{mision.nombre}</h2>
+      {mision.descripcion && <p>{mision.descripcion}</p>}
+      <button type="button" className={styles.enlace} onClick={onBriefing}>
+        Ver requisitos de esta misión ↗
+      </button>
+      <div className={styles.condiciones}>
+        <p>
+          2–{MAXIMO_INTEGRANTES} héroes · Máx. {mision.presupuesto} cr. · Mín. {mision.objetivo} pts
+        </p>
+        <p>
+          Roles: <strong>{mision.rolesRequeridos.join(" + ")}</strong>
+        </p>
+      </div>
+      <div className={styles.cabeceraEquipo}>
+        <h3>
+          Tu formación{" "}
+          <span>
+            {ids.length}/{MAXIMO_INTEGRANTES}
+          </span>
+        </h3>
+        <button type="button" className={styles.enlace} onClick={onVaciar} disabled={!ids.length}>
+          Vaciar
+        </button>
+      </div>
+      <ol className={styles.formacion}>
+        {Array.from({ length: MAXIMO_INTEGRANTES }, (_, indice) => {
+          const id = ids[indice];
+          const heroe = heroes.find((h) => h.id === id);
           return (
-            <li key={h?.id ?? `vacio-${i}`} className={styles.puesto}>
-              {h ? (
+            <li key={indice}>
+              {heroe ? (
                 <>
-                  <RetratoHeroe nombre={h.nombre} arte={h.arte} tipo="cuerpo" />
-                  <span>{h.nombre}</span>
+                  <span>
+                    {heroe.nombre} · {heroe.rol}
+                  </span>
                   <button
                     type="button"
-                    className="boton-secundario"
-                    onClick={() => despachar({ tipo: "retirar", id: h.id })}
-                    aria-label={`Retirar a ${h.nombre}`}
+                    className={styles.enlace}
+                    onClick={() => despachar({ tipo: "retirar", id: heroe.id })}
+                    aria-label={`Quitar a ${heroe.nombre}`}
                   >
-                    Retirar
+                    Quitar
                   </button>
                 </>
+              ) : id !== undefined ? (
+                <span>Unidad seleccionada</span>
               ) : (
-                <span className={styles.vacio}>Puesto libre</span>
+                <a href="#arsenal">＋ Recluta un agente</a>
               )}
             </li>
           );
@@ -186,7 +210,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
         </form>
       ) : (
         <p>
-          <Link href="/ingresar">Ingresa</Link> para guardar el equipo y asignarlo.
+          <Link href={`/ingresar?volver=${encodeURIComponent(`/formacion/${mision.id}`)}`}>Ingresa</Link> para guardar
+          el equipo y asignarlo.
         </p>
       )}
 

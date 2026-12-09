@@ -7,12 +7,13 @@ import { mensajeDeError } from "../lib/errores";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import type { Mision } from "../../../packages/dominio/tipos";
 import { Dialogo } from "./Dialogo";
+import styles from "./BriefingMision.module.css";
 
-type Props = { mision: Mision; abierto: boolean; onCerrar: () => void; hrefFormacion?: string };
+type Props = { mision: Mision; abierto: boolean; onCerrar: () => void; hrefFormacion?: string; lugarInicial?: string };
 
 // Briefing de la misión. El lugar y los héroes sugeridos llegan por GraphQL (consulta con variables).
 // Este componente se carga con next/dynamic solo cuando se abre: no pesa en la carga inicial.
-export default function BriefingMision({ mision, abierto, onCerrar, hrefFormacion }: Props) {
+export default function BriefingMision({ mision, abierto, onCerrar, hrefFormacion, lugarInicial }: Props) {
   const [estado, setEstado] = useState<EstadoCarga<MisionGraphql>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
 
@@ -28,31 +29,57 @@ export default function BriefingMision({ mision, abierto, onCerrar, hrefFormacio
   }, [abierto, mision.id, intento]);
 
   return (
-    <Dialogo abierto={abierto} titulo={`Briefing · ${mision.nombre}`} onCerrar={onCerrar}>
-      <dl className="lista-datos">
-        <div>
-          <dt>Objetivo de potencia</dt>
-          <dd>{mision.objetivo}</dd>
-        </div>
-        <div>
-          <dt>Presupuesto</dt>
-          <dd>{mision.presupuesto} créditos</dd>
-        </div>
-        <div>
-          <dt>Roles requeridos</dt>
-          <dd>{mision.rolesRequeridos.join(", ")}</dd>
-        </div>
-        {mision.riesgo && (
-          <div>
-            <dt>Riesgo</dt>
-            <dd>{mision.riesgo}</dd>
-          </div>
-        )}
-      </dl>
-      <p>
-        Condiciones: de 2 a 4 héroes distintos, coste total dentro del presupuesto, todos los roles requeridos cubiertos
-        y potencia = redondear(Σ (fuerza + inteligencia + velocidad) / 3) igual o mayor al objetivo.
+    <Dialogo abierto={abierto} titulo={mision.nombre} onCerrar={onCerrar} amplio>
+      <p className="kicker">
+        {[
+          mision.riesgo && `Riesgo ${mision.riesgo.toLocaleLowerCase("es")}`,
+          estado.estado === "listo" ? estado.datos.lugar.nombre : lugarInicial,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
+      {mision.descripcion && (
+        <section className={styles.objetivo}>
+          <h3>Tu objetivo</h3>
+          <p>{mision.descripcion}</p>
+        </section>
+      )}
+      <h3>Condiciones para completar la misión</h3>
+      <dl className={styles.condiciones}>
+        <div>
+          <dt>Integrantes</dt>
+          <dd>
+            2–4 <small>héroes distintos</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Presupuesto máximo</dt>
+          <dd>
+            {mision.presupuesto} <small>créditos</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Potencia mínima</dt>
+          <dd>
+            {mision.objetivo} <small>puntos</small>
+          </dd>
+        </div>
+      </dl>
+      <div className={styles.roles}>
+        <strong>Roles obligatorios</strong>
+        <ul className="chips" aria-label="Roles obligatorios">
+          {mision.rolesRequeridos.map((rol) => (
+            <li key={rol}>{rol}</li>
+          ))}
+        </ul>
+      </div>
+      <details className={styles.formula}>
+        <summary>¿Cómo se calcula la potencia?</summary>
+        <p>
+          Cada héroe aporta el promedio de su fuerza, inteligencia y velocidad. Se suman los promedios de todo el equipo
+          y se redondea el total al final.
+        </p>
+      </details>
       {estado.estado === "cargando" && <p role="status">Consultando la misión por GraphQL…</p>}
       {estado.estado === "error" && (
         <div role="alert">
@@ -71,9 +98,6 @@ export default function BriefingMision({ mision, abierto, onCerrar, hrefFormacio
       )}
       {estado.estado === "listo" && (
         <>
-          <p>
-            Lugar: <strong>{estado.datos.lugar.nombre}</strong>
-          </p>
           <h3>Héroes con los roles requeridos</h3>
           <ul className="chips">
             {estado.datos.heroes.map((h) => (
@@ -85,9 +109,11 @@ export default function BriefingMision({ mision, abierto, onCerrar, hrefFormacio
         </>
       )}
       {hrefFormacion && (
-        <Link href={hrefFormacion} className="boton-primario" onClick={onCerrar}>
-          Preparar equipo
-        </Link>
+        <footer className={styles.pie}>
+          <Link href={hrefFormacion} className="boton-primario">
+            Formar equipo para esta misión <span aria-hidden="true">↗</span>
+          </Link>
+        </footer>
       )}
     </Dialogo>
   );

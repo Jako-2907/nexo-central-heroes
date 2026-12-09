@@ -7,13 +7,14 @@ type Props = {
   abierto: boolean;
   titulo: string;
   onCerrar: () => void;
+  amplio?: boolean;
   children: ReactNode;
 };
 
 // Diálogo modal accesible sobre <dialog> nativo: showModal() atrapa el foco y vuelve
 // inerte el resto de la página; Escape lo cierra; al cerrar el foco vuelve al
 // elemento que lo abrió.
-export function Dialogo({ abierto, titulo, onCerrar, children }: Props) {
+export function Dialogo({ abierto, titulo, onCerrar, amplio = false, children }: Props) {
   const idTitulo = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -41,7 +42,7 @@ export function Dialogo({ abierto, titulo, onCerrar, children }: Props) {
   }, [onCerrar]);
 
   return (
-    <dialog ref={ref} className={styles.dialogo} aria-labelledby={idTitulo}>
+    <dialog ref={ref} className={`${styles.dialogo} ${amplio ? styles.amplio : ""}`} aria-labelledby={idTitulo}>
       <div className={styles.cabecera}>
         <h2 id={idTitulo}>{titulo}</h2>
         <button type="button" className="boton-secundario" onClick={() => ref.current?.close()}>

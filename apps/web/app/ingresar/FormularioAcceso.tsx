@@ -15,7 +15,8 @@ import styles from "./ingresar.module.css";
 type Datos = z.infer<typeof credencialesSchema>;
 
 // Destino seguro tras ingresar: solo rutas internas (evita redirecciones abiertas).
-const destinoSeguro = (valor: string | null) => (valor && /^\/(?!\/)/.test(valor) ? valor : "/");
+const destinoSeguro = (valor: string | null) =>
+  valor && /^\/(?!\/)/.test(valor) && !valor.includes("\\") ? valor : "/";
 
 export function FormularioAcceso() {
   const { sesion, guardarSesion } = useSesion();
@@ -31,6 +32,7 @@ export function FormularioAcceso() {
 
   // El modo sale del botón que envió el formulario (Ingresar o Crear cuenta); Enter usa Ingresar.
   const enviar = (e: FormEvent<HTMLFormElement>) => {
+    setErrorApi("");
     const boton = (e.nativeEvent as SubmitEvent).submitter;
     const elegido = boton instanceof HTMLElement && boton.dataset.modo === "registro" ? "registro" : "login";
     setModo(elegido);
@@ -38,7 +40,6 @@ export function FormularioAcceso() {
   };
 
   const acceder = async (elegido: "login" | "registro", datos: Datos) => {
-    setErrorApi("");
     try {
       const nueva = elegido === "login" ? await iniciarSesion(datos) : await registrarUsuario(datos);
       guardarSesion(nueva);

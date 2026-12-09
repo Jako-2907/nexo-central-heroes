@@ -14,10 +14,9 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "types": ["node", "vite/client"],
-    "baseUrl": ".",
     "paths": {
-      "@dominio/*": ["packages/dominio/*"],
-      "@estilos/*": ["packages/estilos/*"]
+      "@dominio/*": ["./packages/dominio/*"],
+      "@estilos/*": ["./packages/estilos/*"]
     }
   },
   "include": [

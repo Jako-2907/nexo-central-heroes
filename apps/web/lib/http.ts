@@ -52,7 +52,7 @@ export async function solicitar(ruta: string, opciones: Opciones = {}): Promise<
   const { metodo = "GET", token, cuerpo, cache, signal, base = API_NEXO } = opciones;
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const init: RequestInit = { method: metodo, headers, signal };
+  const init: RequestInit = { method: metodo, headers, signal: signal ?? AbortSignal.timeout(15_000) };
   if (cuerpo !== undefined) {
     headers.set("Content-Type", "application/json");
     init.body = JSON.stringify(cuerpo);
@@ -64,6 +64,9 @@ export async function solicitar(ruta: string, opciones: Opciones = {}): Promise<
     respuesta = await fetch(`${base.replace(/\/+$/, "")}${ruta}`, init);
   } catch (error) {
     if (signal?.aborted) throw error;
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error("La API tardó demasiado en responder. Inténtalo de nuevo.", { cause: error });
+    }
     throw new Error("Sin conexión con la API. Revisa tu red e inténtalo de nuevo.", { cause: error });
   }
 
