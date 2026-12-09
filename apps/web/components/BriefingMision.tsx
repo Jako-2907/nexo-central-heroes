@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { consultarMision, type MisionGraphql } from "../lib/consultas";
 import { mensajeDeError } from "../lib/errores";
@@ -7,11 +8,11 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import type { Mision } from "../../../packages/dominio/tipos";
 import { Dialogo } from "./Dialogo";
 
-type Props = { mision: Mision; abierto: boolean; onCerrar: () => void };
+type Props = { mision: Mision; abierto: boolean; onCerrar: () => void; hrefFormacion?: string };
 
 // Briefing de la misión. El lugar y los héroes sugeridos llegan por GraphQL (consulta con variables).
 // Este componente se carga con next/dynamic solo cuando se abre: no pesa en la carga inicial.
-export default function BriefingMision({ mision, abierto, onCerrar }: Props) {
+export default function BriefingMision({ mision, abierto, onCerrar, hrefFormacion }: Props) {
   const [estado, setEstado] = useState<EstadoCarga<MisionGraphql>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
 
@@ -82,6 +83,11 @@ export default function BriefingMision({ mision, abierto, onCerrar }: Props) {
             ))}
           </ul>
         </>
+      )}
+      {hrefFormacion && (
+        <Link href={hrefFormacion} className="boton-primario" onClick={onCerrar}>
+          Preparar equipo
+        </Link>
       )}
     </Dialogo>
   );

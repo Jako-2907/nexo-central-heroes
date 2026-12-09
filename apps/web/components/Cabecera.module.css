@@ -11,7 +11,7 @@
 
 .marca {
   font-family: var(--fuente-titulo);
-  font-size: var(--texto-lg);
+  font-size: var(--texto-titulo);
   font-weight: 700;
   letter-spacing: var(--interletra-titulo);
   color: var(--color-texto);
@@ -45,9 +45,7 @@
 }
 
 .nav a[aria-current="page"] {
-  color: var(--color-acento);
-  text-decoration: underline;
-  text-underline-offset: var(--espacio-2);
+  color: var(--nexo-oro-300);
 }
 
 .sesion {

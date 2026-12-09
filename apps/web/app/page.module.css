@@ -1,49 +1,221 @@
-.portada {
+﻿.portada {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: var(--espacio-6);
   align-items: center;
-  margin-bottom: var(--espacio-8);
-}
-
-.texto h1 {
-  margin: var(--espacio-4) 0;
-}
-
-.texto h1 span {
-  color: var(--color-acento);
-}
-
-.texto p {
-  color: var(--color-texto-suave);
+  max-width: 112rem;
+  min-height: clamp(33rem, 68vh, 48rem);
+  margin: 0 auto;
+  width: calc(100% - 2 * var(--margen-pagina));
+  background: var(--color-fondo-profundo);
 }
 
 .imagen {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radio-lg);
-  border: 1px solid var(--color-borde);
+  z-index: -2;
+  object-fit: cover;
+  object-position: 65% center;
+}
+
+.portada::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-fondo-profundo), transparent 88%);
+  content: "";
+}
+
+.texto {
+  width: min(100%, 39rem);
+  padding: var(--espacio-8) clamp(1.25rem, 5vw, 5rem);
+}
+
+.texto h1 {
+  font-size: clamp(3rem, 5.5vw, 6rem);
+  margin: var(--espacio-5) 0;
+}
+
+.texto h1 span {
+  display: block;
+  color: var(--color-acento);
+}
+
+.texto p:not(:first-child) {
+  color: var(--color-texto-suave);
+}
+
+.texto a {
+  display: inline-flex;
+  gap: var(--espacio-6);
+  margin-top: var(--espacio-4);
+  text-decoration: none;
+}
+
+.totales,
+.lugar {
+  font-size: var(--texto-sm);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.totales {
+  margin: var(--espacio-6) 0 0;
+}
+
+.operaciones {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-8) var(--margen-pagina);
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--espacio-3) var(--espacio-6);
+  margin-bottom: var(--espacio-6);
+}
+
+.encabezado h2,
+.encabezado p {
+  margin: 0;
+}
+
+.encabezado h2 {
+  margin-top: var(--espacio-4);
+}
+
+.encabezado > p,
+.lugar,
+.descripcion {
+  color: var(--color-texto-suave);
 }
 
 .misiones {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: var(--espacio-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.misiones li {
+.mision {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.mision:hover,
+.mision:focus-within {
+  border-color: var(--color-borde-fuerte);
+  background: var(--color-superficie-activa);
+}
+
+.panoramica {
+  position: relative;
+  aspect-ratio: 3 / 1;
+}
+
+.panoramica img {
+  object-fit: cover;
+}
+
+.riesgo {
+  position: absolute;
+  top: var(--espacio-4);
+  left: var(--espacio-4);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo-profundo);
+  font-size: var(--texto-sm);
+}
+
+.ficha {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: var(--espacio-5);
 }
 
-.misiones h3 {
+.ficha h3 {
+  margin: var(--espacio-2) 0 0;
   font-size: var(--texto-lg);
-  margin: var(--espacio-2) 0;
 }
 
-@media (max-width: 56rem) {
-  .portada {
+.lugar {
+  margin: 0;
+}
+
+.descripcion {
+  flex: 1;
+  margin: var(--espacio-4) 0;
+}
+
+.requisitos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) 0;
+  border-block: 1px solid var(--color-borde);
+}
+
+.requisitos div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.requisitos dd {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.requisitos dt {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.briefing {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  margin-top: auto;
+  padding: var(--espacio-4) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-acento);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.briefing:hover {
+  text-decoration: underline;
+}
+
+.briefing::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+@media (max-width: 70rem) {
+  .misiones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .misiones {
     grid-template-columns: 1fr;
+  }
+  .portada::after {
+    background: linear-gradient(90deg, var(--color-fondo-profundo), transparent 150%);
   }
 }
