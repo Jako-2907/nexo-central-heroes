@@ -9,7 +9,7 @@ npm ci --prefix labs/signals
 npm run dev
 ```
 
-En terminales separadas, `npm --prefix apps/web run dev` arranca Next.js y `npm --prefix labs/signals run dev` arranca signals. Cada comando imprime su URL. Copia el archivo `.env.example` junto a cada proyecto si necesitas cambiar la API de ejemplo. Vite usa `VITE_API_URL` para v1 y Next.js usa `NEXT_PUBLIC_NEXO_API` para v2.
+Desde la raíz, `npm run dev` abre la aplicación principal Next.js. En terminales separadas, `npm run dev:vite` abre el laboratorio Vite y `npm --prefix labs/signals run dev` arranca signals. Cada comando imprime su URL. Copia el archivo `.env.example` junto a cada proyecto si necesitas cambiar la API de ejemplo. Vite usa `VITE_API_URL` para v1 y Next.js usa `NEXT_PUBLIC_NEXO_API` para v2.
 
 Verificación desde la raíz: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run evidencias`. Para los otros builds ejecuta `npm --prefix apps/web run build` y `npm --prefix labs/signals run build`.
 

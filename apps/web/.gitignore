@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+# Instrucciones que Next genera al ejecutar next dev.
+/AGENTS.md
 
 # production
 /build

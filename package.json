@@ -7,7 +7,8 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "vite --config labs/vite/vite.config.ts",
+    "dev": "npm --prefix apps/web run dev",
+    "dev:vite": "vite --config labs/vite/vite.config.ts",
     "build": "npm run typecheck && vite build --config labs/vite/vite.config.ts",
     "preview": "vite preview --config labs/vite/vite.config.ts",
     "typecheck": "tsc --noEmit",

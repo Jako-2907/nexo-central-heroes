@@ -27,11 +27,12 @@ Reto 04 del Curso de Frontend (Universidad de Caldas): una central para explorar
 Requiere **Node 22.12 o superior** y npm. Detalle y equivalentes en pnpm/Yarn: [`docs/instalacion.md`](docs/instalacion.md).
 
 ```sh
-npm ci && npm test && npm run build      # raíz: dominio, estilos, laboratorio Vite y pruebas
-cd apps/web && npm ci
-cp .env.example .env.local               # NEXT_PUBLIC_NEXO_API (URL pública de la API v2)
-npm run dev                              # http://localhost:3000
+npm ci
+npm ci --prefix apps/web
+npm run dev                              # app principal: http://localhost:3000
 ```
+
+Desde la raíz, `npm run dev:vite` abre el laboratorio Vite por separado.
 
 ## Configuración de prueba (sin credenciales públicas)
 

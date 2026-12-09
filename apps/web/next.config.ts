@@ -6,8 +6,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   turbopack: { root: path.join(__dirname, "../..") },
   images: {
-    // Arte de los héroes y portada: recursos educativos servidos por la API docente.
-    remotePatterns: [{ protocol: "https", hostname: "frontend-ucaldas-yanethm.fly.dev", pathname: "/imagenes/**" }],
+    // El arte se publica en WebP y se sirve desde public/nexo también en Vercel Services.
+    unoptimized: true,
   },
 };
 

@@ -105,6 +105,7 @@ export function GestionEquipos() {
     );
 
   const { datos } = estado;
+  const [primeraMision] = datos.misiones;
   const nombreHeroe = (id: number) => datos.heroes.find((h) => h.id === id)?.nombre ?? `Héroe ${id}`;
 
   return (
@@ -119,7 +120,12 @@ export function GestionEquipos() {
         <h2 id="titulo-lista">Equipos ({datos.equipos.length})</h2>
         {datos.equipos.length === 0 ? (
           <p className="vacio">
-            Aún no tienes equipos. <Link href="/formacion/1">Forma uno en la primera misión</Link>.
+            Aún no tienes equipos.{" "}
+            {primeraMision && (
+              <>
+                <Link href={`/formacion/${primeraMision.id}`}>Forma uno en la primera misión</Link>.
+              </>
+            )}
           </p>
         ) : (
           <ul className={styles.lista}>
